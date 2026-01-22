@@ -1,393 +1,344 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="bg-[#050505]">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Navaltest | Industrial Integrity & Design</title>
+    <title>Navaltest | Precision Beyond Inspection</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.19/bundled/lenis.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=Inter:wght@400;700&family=Space+Mono&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.27/bundled/lenis.min.js"></script>
     <style>
         :root {
-            --black: #050505;
-            --white: #ffffff;
-            --grey: #808080;
-            --accent: #ffffff;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            cursor: none;
+            --bg-black: #050505;
+            --text-white: #FFFFFF;
+            --accent-grey: #2A2A2A;
+            --technical-grey: #808080;
         }
 
         body {
-            background-color: var(--black);
-            color: var(--white);
             font-family: 'Inter', sans-serif;
+            background-color: var(--bg-black);
+            color: var(--text-white);
             overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
         }
 
-        .font-syne { font-family: 'Syne', sans-serif; }
-        .font-mono { font-family: 'Space Mono', monospace; }
-
-        /* Typography */
-        .text-giant {
-            font-size: clamp(4rem, 12vw, 14rem);
-            line-height: 0.85;
-            letter-spacing: -0.05em;
+        h1, h2, h3, .massive-text {
+            font-family: 'Syne', sans-serif;
             text-transform: uppercase;
-        }
-
-        .text-h2 {
-            font-size: clamp(2.5rem, 6vw, 6rem);
             line-height: 0.9;
-            letter-spacing: -0.03em;
-            text-transform: uppercase;
         }
 
-        /* Layout Elements */
-        .grid-lines {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 1;
-            background-image:
-                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-            background-size: 25% 100%;
+        .outline-text {
+            -webkit-text-stroke: 1px rgba(255, 255, 255, 0.3);
+            color: transparent;
         }
 
-        .grain {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-image: url("https://grainy-gradients.vercel.app/noise.svg");
-            opacity: 0.05;
-            pointer-events: none;
-            z-index: 10000;
-        }
-
-        /* Animations */
-        .reveal-text {
+        .reveal-y {
             clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
         }
 
-        .reveal-text span {
+        .reveal-y span {
             display: inline-block;
             transform: translateY(110%);
         }
 
-        /* 3D Canvas */
-        #canvas-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100vh;
-            z-index: 0;
-            pointer-events: none;
-        }
-
-        /* Service List Interaction */
         .service-item {
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-            position: relative;
-            z-index: 2;
+            border-bottom: 1px solid var(--accent-grey);
+            transition: color 0.4s ease;
         }
 
         .service-item:hover {
-            padding-left: 2rem;
-            color: var(--white);
-            border-bottom-color: rgba(255, 255, 255, 0.4);
+            color: var(--technical-grey);
         }
 
-        .service-img {
+        .hover-image-container {
             position: fixed;
-            width: 450px;
-            height: 300px;
+            top: 0;
+            left: 0;
+            width: 400px;
+            height: 500px;
             pointer-events: none;
+            z-index: 50;
             opacity: 0;
+            overflow: hidden;
             transform: translate(-50%, -50%) scale(0.8);
-            z-index: 10;
-            object-fit: cover;
-            border-radius: 2px;
-            filter: grayscale(100%) contrast(120%);
+            transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
         }
 
-        /* Custom Cursor */
-        #cursor {
-            width: 10px;
-            height: 10px;
-            background: var(--white);
-            border-radius: 50%;
+        .hover-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: var(--bg-black); }
+        ::-webkit-scrollbar-thumb { background: var(--technical-grey); }
+
+        .noise-overlay {
             position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('https://grainy-gradients.vercel.app/noise.svg');
+            opacity: 0.05;
             pointer-events: none;
             z-index: 9999;
-            mix-blend-mode: difference;
-            transition: transform 0.3s ease;
-        }
-
-        #cursor-follower {
-            width: 40px;
-            height: 40px;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-radius: 50%;
-            position: fixed;
-            pointer-events: none;
-            z-index: 9998;
-            transition: transform 0.15s ease-out;
-        }
-
-        /* Sections */
-        section {
-            position: relative;
-            z-index: 2;
-        }
-
-        .bg-brutalist {
-            background-color: var(--black);
-        }
-
-        /* Asymmetric Layout */
-        .asym-grid {
-            display: grid;
-            grid-template-columns: repeat(12, 1fr);
-            gap: 2rem;
         }
     </style>
 </head>
-<body class="bg-brutalist">
+<body class="selection:bg-white selection:text-black">
+    <div class="noise-overlay"></div>
 
-    <div id="cursor"></div>
-    <div id="cursor-follower"></div>
-    <div class="grain"></div>
-    <div class="grid-lines"></div>
-    <div id="canvas-container"></div>
-
-    <!-- Navigation -->
-    <nav class="fixed top-0 left-0 w-full p-8 flex justify-between items-center z-50">
-        <div class="flex flex-col">
-            <h1 class="font-syne font-bold text-2xl tracking-tighter uppercase">Navaltest</h1>
-            <span class="font-mono text-[9px] uppercase tracking-[0.3em] opacity-40">Industrial Integrity & Design</span>
+    <!-- Header -->
+    <header class="fixed top-0 left-0 w-full z-[100] px-8 py-6 flex justify-between items-center mix-blend-difference">
+        <a href="#" class="text-2xl font-black tracking-tighter">NAVALTEST</a>
+        <nav class="hidden md:flex space-x-12 text-[10px] tracking-[0.2em] font-bold uppercase">
+            <a href="#services" class="hover:text-gray-400 transition-colors">Services</a>
+            <a href="#about" class="hover:text-gray-400 transition-colors">Expertise</a>
+            <a href="#projects" class="hover:text-gray-400 transition-colors">Fleet</a>
+            <a href="#contact" class="hover:text-gray-400 transition-colors">Contact</a>
+        </nav>
+        <div class="flex items-center space-x-6">
+            <button class="text-[10px] tracking-widest font-bold border border-white/20 px-6 py-2 hover:bg-white hover:text-black transition-all">PORTAL ACCESS</button>
         </div>
-        <div class="hidden md:flex gap-12 font-mono text-[10px] uppercase tracking-widest">
-            <a href="#" class="hover:opacity-60 transition-opacity">Systems</a>
-            <a href="#" class="hover:opacity-60 transition-opacity">Intelligence</a>
-            <a href="#" class="hover:opacity-60 transition-opacity">Contact</a>
-        </div>
-        <div class="px-6 py-3 border border-white border-opacity-20 font-mono text-[10px] uppercase tracking-widest hover:bg-white hover:text-black transition-all">
-            Secure Portal
-        </div>
-    </nav>
+    </header>
 
     <!-- Hero Section -->
-    <section class="h-screen flex flex-col justify-center items-center text-center px-8">
-        <div class="reveal-text">
-            <h2 class="text-giant font-syne font-bold flex flex-col">
-                <span>Precision</span>
-                <span>Beyond</span>
-                <span class="text-transparent" style="-webkit-text-stroke: 1px white;">Inspection</span>
-            </h2>
+    <section id="hero" class="relative h-screen flex items-center justify-center overflow-hidden">
+        <!-- Video Background Simulation -->
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1544449553-334c9c61264c?auto=format&fit=crop&q=80&w=2000" alt="Ship Texture" class="w-full h-full object-cover opacity-30 grayscale contrast-125 scale-110" id="hero-img">
+            <div class="absolute inset-0 bg-gradient-to-b from-transparent via-[#050505]/50 to-[#050505]"></div>
         </div>
 
-        <div class="mt-16 max-w-xl opacity-40">
-            <p class="font-mono text-xs uppercase tracking-[0.2em] leading-loose">
-                Engineering trust through advanced non-destructive testing and naval architecture. Global operations, localized precision.
+        <div class="relative z-10 text-center px-4">
+            <h1 class="text-6xl md:text-[12vw] leading-none mb-4 overflow-hidden reveal-y">
+                <span>Precision</span>
+            </h1>
+            <h1 class="text-6xl md:text-[12vw] leading-none outline-text overflow-hidden reveal-y">
+                <span>Beyond</span>
+            </h1>
+            <h1 class="text-6xl md:text-[12vw] leading-none mb-8 overflow-hidden reveal-y">
+                <span>Inspection</span>
+            </h1>
+            <p class="text-sm md:text-base tracking-[0.3em] font-light max-w-lg mx-auto opacity-0 translate-y-10 reveal-text">
+                ADVANCED NON-DESTRUCTIVE TESTING & NAVAL ENGINEERING
             </p>
         </div>
 
-        <div class="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-4">
-            <div class="w-[1px] h-12 bg-white opacity-20"></div>
-            <span class="font-mono text-[9px] uppercase tracking-[0.5em] opacity-20">Initiating Sequence</span>
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center space-y-4 opacity-50">
+            <span class="text-[8px] tracking-[0.5em] uppercase">Scroll to Explore</span>
+            <div class="w-[1px] h-20 bg-gradient-to-b from-white to-transparent"></div>
         </div>
     </section>
 
     <!-- About Section -->
-    <section class="py-60 px-8 md:px-24">
-        <div class="asym-grid">
-            <div class="col-span-12 md:col-span-7">
-                <span class="font-mono text-xs text-grey uppercase tracking-[0.5em] mb-8 block">[ SECTION 01 // CORE ]</span>
-                <h3 class="text-h2 font-syne font-bold mb-16">MORE THAN<br>JUST NDT.</h3>
-                <p class="text-xl md:text-3xl leading-tight font-light opacity-80 max-w-2xl">
-                    We ensure safety and compliance through advanced <span class="text-white font-bold">Non-Destructive Testing</span> and <span class="text-white font-bold">Ship Design</span>. We define the standard of maritime technical excellence.
+    <section id="about" class="relative py-32 px-8 md:px-20 border-t border-white/10">
+        <div class="grid md:grid-cols-2 gap-20 items-end">
+            <div>
+                <h2 class="text-5xl md:text-8xl mb-12 reveal-y"><span>More Than <br> Just NDT.</span></h2>
+                <p class="text-xl md:text-2xl font-light leading-relaxed text-gray-400 reveal-fade">
+                    We ensure safety and compliance through advanced technical diagnostics and ship design.
+                    From ultrasonic precision to 3D hull modeling, Navaltest is the benchmark for maritime integrity.
                 </p>
             </div>
-            <div class="col-span-12 md:col-span-4 md:col-start-9 flex flex-col justify-end">
-                <div class="border-t border-white border-opacity-10 pt-8 mt-12 md:mt-0">
-                    <span class="font-mono text-[10px] uppercase tracking-widest opacity-40 mb-4 block">Operation Parameters</span>
-                    <p class="text-sm leading-relaxed opacity-60">
-                        Our methodologies are rooted in deep technical knowledge and a relentless pursuit of accuracy. Every inspection is a commitment to global maritime safety.
-                    </p>
+            <div class="flex flex-col space-y-12">
+                <div class="grid grid-cols-2 gap-8 border-l border-white/20 pl-8 reveal-fade">
+                    <div>
+                        <span class="block text-4xl font-bold mb-2 tracking-tighter">24/7</span>
+                        <span class="text-[10px] tracking-widest text-gray-500 uppercase font-bold">Global Response</span>
+                    </div>
+                    <div>
+                        <span class="block text-4xl font-bold mb-2 tracking-tighter">15+</span>
+                        <span class="text-[10px] tracking-widest text-gray-500 uppercase font-bold">Class Approvals</span>
+                    </div>
+                    <div>
+                        <span class="block text-4xl font-bold mb-2 tracking-tighter">5k+</span>
+                        <span class="text-[10px] tracking-widest text-gray-500 uppercase font-bold">Surveys Done</span>
+                    </div>
+                    <div>
+                        <span class="block text-4xl font-bold mb-2 tracking-tighter">0%</span>
+                        <span class="text-[10px] tracking-widest text-gray-500 uppercase font-bold">Failure Rate</span>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- Services Section -->
-    <section class="py-40 px-8 md:px-24">
-        <div class="flex justify-between items-baseline mb-24 border-b border-white border-opacity-10 pb-8">
-            <h3 class="font-syne text-4xl font-bold uppercase">Technical Catalog</h3>
-            <span class="font-mono text-xs opacity-20">[ INDEX 01-09 ]</span>
+    <section id="services" class="relative py-32 px-8 md:px-20 bg-[#0a0a0a]">
+        <div class="mb-20">
+            <span class="text-[10px] tracking-[0.5em] text-technical-grey font-bold uppercase mb-4 block">Our Capabilities</span>
+            <h2 class="text-4xl md:text-7xl">Industrial Solutions</h2>
         </div>
 
         <div class="services-list">
-            <!-- Service 01 -->
-            <div class="service-item py-10 group" data-img="https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&q=80&w=800">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-12">
-                        <span class="font-mono text-xs opacity-20">01</span>
-                        <h4 class="text-h2 font-syne font-bold opacity-30 group-hover:opacity-100 transition-opacity">NDT Ultrasonic Testing & Pulse-echo</h4>
-                    </div>
-                    <span class="font-mono text-xs opacity-0 group-hover:opacity-40 transition-opacity uppercase tracking-widest hidden md:block">Verification Matrix</span>
+            <!-- Service Item -->
+            <div class="service-item group py-10 flex flex-col md:flex-row md:items-center justify-between cursor-pointer"
+                 data-img="https://images.unsplash.com/photo-1517409249051-9f9390230f81?auto=format&fit=crop&q=80&w=800">
+                <div class="flex items-center space-x-10">
+                    <span class="text-xs text-gray-600 font-mono">01</span>
+                    <h3 class="text-3xl md:text-5xl group-hover:pl-4 transition-all duration-500">NDT Ultrasonic Testing</h3>
                 </div>
+                <span class="text-[10px] tracking-widest text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity uppercase font-bold mt-4 md:mt-0">Pulse-echo Testing</span>
             </div>
-            <!-- Service 02 -->
-            <div class="service-item py-10 group" data-img="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&q=80&w=800">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-12">
-                        <span class="font-mono text-xs opacity-20">02</span>
-                        <h4 class="text-h2 font-syne font-bold opacity-30 group-hover:opacity-100 transition-opacity">Magnetic Particle & Dye Penetrant Test</h4>
-                    </div>
-                    <span class="font-mono text-xs opacity-0 group-hover:opacity-40 transition-opacity uppercase tracking-widest hidden md:block">Surface Analysis</span>
+
+            <div class="service-item group py-10 flex flex-col md:flex-row md:items-center justify-between cursor-pointer"
+                 data-img="https://images.unsplash.com/photo-1516937941344-00b4e0337589?auto=format&fit=crop&q=80&w=800">
+                <div class="flex items-center space-x-10">
+                    <span class="text-xs text-gray-600 font-mono">02</span>
+                    <h3 class="text-3xl md:text-5xl group-hover:pl-4 transition-all duration-500">Magnetic & Dye Penetrant</h3>
                 </div>
+                <span class="text-[10px] tracking-widest text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity uppercase font-bold mt-4 md:mt-0">Particle & Surface Inspection</span>
             </div>
-            <!-- Service 03 -->
-            <div class="service-item py-10 group" data-img="https://images.unsplash.com/photo-1516934024742-b461fba47600?auto=format&fit=crop&q=80&w=800">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-12">
-                        <span class="font-mono text-xs opacity-20">03</span>
-                        <h4 class="text-h2 font-syne font-bold opacity-30 group-hover:opacity-100 transition-opacity">Video Endoscope & Visual Testing</h4>
-                    </div>
-                    <span class="font-mono text-xs opacity-0 group-hover:opacity-40 transition-opacity uppercase tracking-widest hidden md:block">Internal Survey</span>
+
+            <div class="service-item group py-10 flex flex-col md:flex-row md:items-center justify-between cursor-pointer"
+                 data-img="https://images.unsplash.com/photo-1498084393753-b411b2d26b34?auto=format&fit=crop&q=80&w=800">
+                <div class="flex items-center space-x-10">
+                    <span class="text-xs text-gray-600 font-mono">03</span>
+                    <h3 class="text-3xl md:text-5xl group-hover:pl-4 transition-all duration-500">Video Endoscope & Visual</h3>
                 </div>
+                <span class="text-[10px] tracking-widest text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity uppercase font-bold mt-4 md:mt-0">Internal Structural Survey</span>
             </div>
-            <!-- Service 04 -->
-            <div class="service-item py-10 group" data-img="https://images.unsplash.com/photo-1534224039826-c7aa0daa983f?auto=format&fit=crop&q=80&w=800">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-12">
-                        <span class="font-mono text-xs opacity-20">04</span>
-                        <h4 class="text-h2 font-syne font-bold opacity-30 group-hover:opacity-100 transition-opacity">Leak Test & Hatch Cover Tightness</h4>
-                    </div>
-                    <span class="font-mono text-xs opacity-0 group-hover:opacity-40 transition-opacity uppercase tracking-widest hidden md:block">Integrity Check</span>
+
+            <div class="service-item group py-10 flex flex-col md:flex-row md:items-center justify-between cursor-pointer"
+                 data-img="https://images.unsplash.com/photo-1569003339405-ea396a5a8a90?auto=format&fit=crop&q=80&w=800">
+                <div class="flex items-center space-x-10">
+                    <span class="text-xs text-gray-600 font-mono">04</span>
+                    <h3 class="text-3xl md:text-5xl group-hover:pl-4 transition-all duration-500">Leak & Hatch Tightness</h3>
                 </div>
+                <span class="text-[10px] tracking-widest text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity uppercase font-bold mt-4 md:mt-0">Ultrasonic Integrity Check</span>
             </div>
-            <!-- Service 05 -->
-            <div class="service-item py-10 group" data-img="https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&q=80&w=800">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-12">
-                        <span class="font-mono text-xs opacity-20">05</span>
-                        <h4 class="text-h2 font-syne font-bold opacity-30 group-hover:opacity-100 transition-opacity">Ultrasonic Thickness Measurement (UTM)</h4>
-                    </div>
-                    <span class="font-mono text-xs opacity-0 group-hover:opacity-40 transition-opacity uppercase tracking-widest hidden md:block">Material Decay</span>
+
+            <div class="service-item group py-10 flex flex-col md:flex-row md:items-center justify-between cursor-pointer"
+                 data-img="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&q=80&w=800">
+                <div class="flex items-center space-x-10">
+                    <span class="text-xs text-gray-600 font-mono">05</span>
+                    <h3 class="text-3xl md:text-5xl group-hover:pl-4 transition-all duration-500">Thickness Measurement</h3>
                 </div>
+                <span class="text-[10px] tracking-widest text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity uppercase font-bold mt-4 md:mt-0">UTM Class Renewal Surveys</span>
             </div>
-            <!-- Service 06 -->
-            <div class="service-item py-10 group" data-img="https://images.unsplash.com/photo-1535551951406-a19828b0a76b?auto=format&fit=crop&q=80&w=800">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-12">
-                        <span class="font-mono text-xs opacity-20">06</span>
-                        <h4 class="text-h2 font-syne font-bold opacity-30 group-hover:opacity-100 transition-opacity">Radiographic & Ferrite Testing</h4>
-                    </div>
-                    <span class="font-mono text-xs opacity-0 group-hover:opacity-40 transition-opacity uppercase tracking-widest hidden md:block">Molecular Audit</span>
+
+            <div class="service-item group py-10 flex flex-col md:flex-row md:items-center justify-between cursor-pointer"
+                 data-img="https://images.unsplash.com/photo-1581094288338-2314dddb7ecc?auto=format&fit=crop&q=80&w=800">
+                <div class="flex items-center space-x-10">
+                    <span class="text-xs text-gray-600 font-mono">06</span>
+                    <h3 class="text-3xl md:text-5xl group-hover:pl-4 transition-all duration-500">Radiographic & Ferrite</h3>
                 </div>
+                <span class="text-[10px] tracking-widest text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity uppercase font-bold mt-4 md:mt-0">Volumetric & Material Analysis</span>
             </div>
-            <!-- Service 07 -->
-            <div class="service-item py-10 group" data-img="https://images.unsplash.com/photo-1454165833267-028cc21e767c?auto=format&fit=crop&q=80&w=800">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-12">
-                        <span class="font-mono text-xs opacity-20">07</span>
-                        <h4 class="text-h2 font-syne font-bold opacity-30 group-hover:opacity-100 transition-opacity">Ship Design & 3D Hull Modeling</h4>
-                    </div>
-                    <span class="font-mono text-xs opacity-0 group-hover:opacity-40 transition-opacity uppercase tracking-widest hidden md:block">Naval Arch</span>
+
+            <div class="service-item group py-10 flex flex-col md:flex-row md:items-center justify-between cursor-pointer"
+                 data-img="https://images.unsplash.com/photo-1540946485063-a40da27545f8?auto=format&fit=crop&q=80&w=800">
+                <div class="flex items-center space-x-10">
+                    <span class="text-xs text-gray-600 font-mono">07</span>
+                    <h3 class="text-3xl md:text-5xl group-hover:pl-4 transition-all duration-500">Ship Design & 3D Modeling</h3>
                 </div>
+                <span class="text-[10px] tracking-widest text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity uppercase font-bold mt-4 md:mt-0">Hull Structural Engineering</span>
             </div>
-            <!-- Service 08 -->
-            <div class="service-item py-10 group" data-img="https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&q=80&w=800">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-12">
-                        <span class="font-mono text-xs opacity-20">08</span>
-                        <h4 class="text-h2 font-syne font-bold opacity-30 group-hover:opacity-100 transition-opacity">Stability Calculation & IMO Manuals</h4>
-                    </div>
-                    <span class="font-mono text-xs opacity-0 group-hover:opacity-40 transition-opacity uppercase tracking-widest hidden md:block">Regulatory Path</span>
+
+            <div class="service-item group py-10 flex flex-col md:flex-row md:items-center justify-between cursor-pointer"
+                 data-img="https://images.unsplash.com/photo-1505230833145-9f5e570f59bc?auto=format&fit=crop&q=80&w=800">
+                <div class="flex items-center space-x-10">
+                    <span class="text-xs text-gray-600 font-mono">08</span>
+                    <h3 class="text-3xl md:text-5xl group-hover:pl-4 transition-all duration-500">Stability & IMO Manuals</h3>
                 </div>
+                <span class="text-[10px] tracking-widest text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity uppercase font-bold mt-4 md:mt-0">Compliance & Conventions</span>
             </div>
-            <!-- Service 09 -->
-            <div class="service-item py-10 group" data-img="https://images.unsplash.com/photo-1513828583688-c52646db42da?auto=format&fit=crop&q=80&w=800">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-12">
-                        <span class="font-mono text-xs opacity-20">09</span>
-                        <h4 class="text-h2 font-syne font-bold opacity-30 group-hover:opacity-100 transition-opacity">Steel Inspection & Repair Supervision</h4>
-                    </div>
-                    <span class="font-mono text-xs opacity-0 group-hover:opacity-40 transition-opacity uppercase tracking-widest hidden md:block">Structural Life</span>
+
+            <div class="service-item group py-10 flex flex-col md:flex-row md:items-center justify-between cursor-pointer"
+                 data-img="https://images.unsplash.com/photo-1517245318773-2e4604d092d1?auto=format&fit=crop&q=80&w=800">
+                <div class="flex items-center space-x-10">
+                    <span class="text-xs text-gray-600 font-mono">09</span>
+                    <h3 class="text-3xl md:text-5xl group-hover:pl-4 transition-all duration-500">Steel & Repair Supervision</h3>
                 </div>
+                <span class="text-[10px] tracking-widest text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity uppercase font-bold mt-4 md:mt-0">Dry-dock Project Management</span>
             </div>
         </div>
 
-        <img src="" alt="" class="service-img" id="hover-image">
+        <!-- Floating Image -->
+        <div class="hover-image-container" id="hover-image">
+            <img src="" alt="Service Visual">
+        </div>
     </section>
 
     <!-- Projects / Numbers Section -->
-    <section class="py-40 px-8 md:px-24">
-        <div class="asym-grid">
-            <div class="col-span-12 md:col-span-5 relative">
-                <div class="aspect-[4/5] bg-white bg-opacity-5 flex flex-col justify-end p-12 overflow-hidden group">
-                    <img src="https://images.unsplash.com/photo-1494412574743-0112f05c7842?auto=format&fit=crop&q=80&w=800" class="absolute inset-0 w-full h-full object-cover opacity-20 group-hover:scale-110 transition-transform duration-1000 grayscale">
-                    <h5 class="text-4xl font-syne font-bold relative z-10">ROUND THE CLOCK SERVICE</h5>
-                    <p class="font-mono text-xs mt-4 opacity-40 relative z-10">24/7 Deployment Capability</p>
+    <section id="projects" class="relative py-32 px-8 md:px-20">
+        <div class="grid md:grid-cols-12 gap-10">
+            <div class="md:col-span-7 aspect-[4/5] bg-neutral-900 relative overflow-hidden group reveal-fade">
+                <img src="https://images.unsplash.com/photo-1540946485063-a40da27545f8?auto=format&fit=crop&q=80&w=1200" alt="Ship project" class="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-1000">
+                <div class="absolute bottom-10 left-10 text-white">
+                    <span class="text-xs tracking-[0.5em] uppercase font-bold mb-2 block">Case Study 01</span>
+                    <h4 class="text-4xl md:text-6xl font-black">BULK CARRIER <br>RENEWAL SURVEY</h4>
                 </div>
             </div>
-            <div class="col-span-12 md:col-span-6 md:col-start-7 mt-24 md:mt-40">
-                <div class="aspect-video bg-white bg-opacity-5 flex flex-col justify-end p-12 overflow-hidden group">
-                    <img src="https://images.unsplash.com/photo-1559136555-9303baea8ebd?auto=format&fit=crop&q=80&w=800" class="absolute inset-0 w-full h-full object-cover opacity-20 group-hover:scale-110 transition-transform duration-1000 grayscale">
-                    <h5 class="text-4xl font-syne font-bold relative z-10">CLASS ENTRY / RENEWAL SURVEY</h5>
-                    <p class="font-mono text-xs mt-4 opacity-40 relative z-10">Full Compliance Oversight</p>
+            <div class="md:col-span-5 flex flex-col justify-between">
+                <div class="space-y-8 reveal-fade">
+                    <span class="text-[10px] tracking-[0.5em] text-technical-grey font-bold uppercase block">Precision & Scale</span>
+                    <h2 class="text-5xl leading-tight">Delivering safety to the global fleet, round the clock.</h2>
+                    <p class="text-gray-400 font-light">Whether it's a dry-dock inspection in Singapore or a stability calculation for a new hull in Rotterdam, our team operates with military precision.</p>
                 </div>
-                <div class="mt-20 flex gap-20">
-                    <div>
-                        <span class="block text-6xl font-syne font-bold">1.5k+</span>
-                        <span class="font-mono text-[10px] uppercase tracking-widest opacity-30">Successful Missions</span>
-                    </div>
-                    <div>
-                        <span class="block text-6xl font-syne font-bold">Global</span>
-                        <span class="font-mono text-[10px] uppercase tracking-widest opacity-30">Network Access</span>
-                    </div>
+                <div class="aspect-square bg-white text-black p-12 flex flex-col justify-between reveal-fade">
+                    <span class="text-8xl md:text-[10vw] font-black leading-none">99.8%</span>
+                    <p class="text-sm tracking-[0.2em] font-bold uppercase">Accuracy in Ultrasonic Thickness Measurement reports verified by Class.</p>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- Footer -->
-    <footer class="py-40 px-8 border-t border-white border-opacity-10 overflow-hidden">
-        <div class="flex flex-col items-center justify-center">
-            <h2 class="text-giant font-syne font-bold text-center mb-24 hover:tracking-[0.1em] transition-all duration-1000 cursor-pointer">
-                NAVALTEST
-            </h2>
-
-            <div class="w-full flex flex-col md:flex-row justify-between items-center gap-12 font-mono text-[10px] uppercase tracking-[0.2em] opacity-30">
-                <div>© 2024 NAVALTEST S.R.L.</div>
-                <div class="flex gap-8">
-                    <a href="#" class="hover:opacity-100 transition-opacity">Protocol</a>
-                    <a href="#" class="hover:opacity-100 transition-opacity">Legals</a>
-                    <a href="#" class="hover:opacity-100 transition-opacity">Archive</a>
+    <footer class="relative pt-40 pb-20 px-8 md:px-20 overflow-hidden">
+        <div class="border-t border-white/10 pt-20">
+            <div class="grid md:grid-cols-4 gap-12 mb-40">
+                <div class="md:col-span-2">
+                    <h4 class="text-[10px] tracking-[0.5em] text-technical-grey font-bold uppercase mb-8">Navigation</h4>
+                    <ul class="space-y-4 text-2xl font-light">
+                        <li><a href="#" class="hover:pl-4 transition-all">Home</a></li>
+                        <li><a href="#" class="hover:pl-4 transition-all">Services</a></li>
+                        <li><a href="#" class="hover:pl-4 transition-all">Case Studies</a></li>
+                        <li><a href="#" class="hover:pl-4 transition-all">About Us</a></li>
+                        <li><a href="#" class="hover:pl-4 transition-all">Contact</a></li>
+                    </ul>
                 </div>
-                <div>Terminal // 44.4056° N, 8.9463° E</div>
+                <div>
+                    <h4 class="text-[10px] tracking-[0.5em] text-technical-grey font-bold uppercase mb-8">Connect</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li>LinkedIn</li>
+                        <li>Instagram</li>
+                        <li>Vimeo</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-[10px] tracking-[0.5em] text-technical-grey font-bold uppercase mb-8">Offices</h4>
+                    <p class="text-sm text-gray-400 leading-relaxed">
+                        HQ: Via della Meccanica 4,<br>
+                        34147 Trieste, Italy<br><br>
+                        info@navaltest.com
+                    </p>
+                </div>
+            </div>
+
+            <div class="massive-footer-text text-[18vw] leading-[0.7] font-black tracking-tighter opacity-[0.03] select-none absolute -bottom-10 left-0 w-full text-center pointer-events-none">
+                NAVALTEST
+            </div>
+
+            <div class="flex flex-col md:flex-row justify-between items-center text-[10px] tracking-[0.2em] text-gray-600 uppercase font-bold pt-10 border-t border-white/5">
+                <p>&copy; 2024 Navaltest S.R.L. All Rights Reserved.</p>
+                <div class="flex space-x-10 mt-4 md:mt-0">
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Legal Info</a>
+                </div>
             </div>
         </div>
     </footer>
 
-    <!-- Scripts -->
     <script>
-        // Smooth Scroll (Lenis)
+        // Smooth Scroll initialization
         const lenis = new Lenis();
         function raf(time) {
             lenis.raf(time);
@@ -395,147 +346,108 @@
         }
         requestAnimationFrame(raf);
 
-        // GSAP Initialization
+        // GSAP Animations
         gsap.registerPlugin(ScrollTrigger);
 
-        // Custom Cursor
-        const cursor = document.getElementById('cursor');
-        const follower = document.getElementById('cursor-follower');
-
-        document.addEventListener('mousemove', (e) => {
-            gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0 });
-            gsap.to(follower, { x: e.clientX - 20, y: e.clientY - 20, duration: 0.15 });
-        });
-
         // Hero Reveal
-        gsap.to(".reveal-text span", {
+        const heroTl = gsap.timeline();
+
+        heroTl.to(".reveal-y span", {
             y: 0,
             duration: 1.5,
             stagger: 0.1,
-            ease: "power4.out",
-            delay: 0.5
+            ease: "power4.out"
+        })
+        .to(".reveal-text", {
+            opacity: 1,
+            y: 0,
+            duration: 1,
+            ease: "power3.out"
+        }, "-=0.5")
+        .from("#hero-img", {
+            scale: 1.3,
+            duration: 2.5,
+            ease: "power2.out"
+        }, 0);
+
+        // Scroll Reveal Animations
+        gsap.utils.toArray(".reveal-y").forEach(element => {
+            gsap.to(element.querySelector("span"), {
+                scrollTrigger: {
+                    trigger: element,
+                    start: "top 90%",
+                },
+                y: 0,
+                duration: 1.2,
+                ease: "power3.out"
+            });
         });
 
-        // Three.js Scene (Metallic Ship)
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        document.getElementById('canvas-container').appendChild(renderer.domElement);
-
-        // Materials
-        const silverMaterial = new THREE.MeshStandardMaterial({
-            color: 0x888888,
-            metalness: 1,
-            roughness: 0.1,
+        gsap.utils.toArray(".reveal-fade").forEach(element => {
+            gsap.from(element, {
+                scrollTrigger: {
+                    trigger: element,
+                    start: "top 85%",
+                },
+                opacity: 0,
+                y: 50,
+                duration: 1,
+                ease: "power2.out"
+            });
         });
 
-        // Procedural Industrial Ship
-        const shipGroup = new THREE.Group();
-
-        const hull = new THREE.Mesh(new THREE.BoxGeometry(4, 0.8, 1.2), silverMaterial);
-        shipGroup.add(hull);
-
-        const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.2, 0.8), silverMaterial);
-        bridge.position.set(-1, 0.8, 0);
-        shipGroup.add(bridge);
-
-        const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.6), silverMaterial);
-        stack.position.set(-1.2, 1.4, 0);
-        shipGroup.add(stack);
-
-        scene.add(shipGroup);
-
-        // Lights
-        const ambLight = new THREE.AmbientLight(0xffffff, 0.2);
-        scene.add(ambLight);
-
-        const ptLight = new THREE.PointLight(0xffffff, 1);
-        ptLight.position.set(5, 5, 5);
-        scene.add(ptLight);
-
-        const ptLight2 = new THREE.PointLight(0xffffff, 0.5);
-        ptLight2.position.set(-5, -5, -5);
-        scene.add(ptLight2);
-
-        camera.position.z = 5;
-
-        // Scroll Logic for Three.js
-        gsap.to(shipGroup.rotation, {
-            y: Math.PI * 2,
-            z: Math.PI * 0.2,
+        // Parallax for Projects
+        gsap.to("#projects img", {
             scrollTrigger: {
-                trigger: "body",
-                start: "top top",
-                end: "bottom bottom",
-                scrub: 1.5
-            }
+                trigger: "#projects",
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true
+            },
+            yPercent: 15,
+            ease: "none"
         });
 
-        gsap.to(shipGroup.position, {
-            x: -2,
-            y: 1,
+        // Interactive Service Image Hover
+        const serviceItems = document.querySelectorAll(".service-item");
+        const hoverContainer = document.querySelector("#hover-image");
+        const hoverImg = hoverContainer.querySelector("img");
+
+        serviceItems.forEach(item => {
+            item.addEventListener("mouseenter", () => {
+                const imgUrl = item.getAttribute("data-img");
+                hoverImg.src = imgUrl;
+                hoverContainer.style.opacity = "1";
+                hoverContainer.style.transform = "translate(-50%, -50%) scale(1)";
+            });
+
+            item.addEventListener("mouseleave", () => {
+                hoverContainer.style.opacity = "0";
+                hoverContainer.style.transform = "translate(-50%, -50%) scale(0.8)";
+            });
+        });
+
+        window.addEventListener("mousemove", (e) => {
+            gsap.to(hoverContainer, {
+                x: e.clientX,
+                y: e.clientY,
+                duration: 0.6,
+                ease: "power3.out"
+            });
+        });
+
+        // Footer Text Parallax
+        gsap.to(".massive-footer-text", {
             scrollTrigger: {
                 trigger: "footer",
                 start: "top bottom",
                 end: "bottom bottom",
                 scrub: 1
-            }
+            },
+            yPercent: -20,
+            opacity: 0.15
         });
 
-        function animate() {
-            requestAnimationFrame(animate);
-            shipGroup.rotation.x += 0.002;
-            renderer.render(scene, camera);
-        }
-        animate();
-
-        // Handle Resize
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        });
-
-        // Service List Hover
-        const serviceItems = document.querySelectorAll('.service-item');
-        const hoverImg = document.getElementById('hover-image');
-
-        serviceItems.forEach(item => {
-            item.addEventListener('mouseenter', (e) => {
-                const imgUrl = item.getAttribute('data-img');
-                hoverImg.src = imgUrl;
-                gsap.to(hoverImg, { opacity: 1, scale: 1, duration: 0.4, ease: "power2.out" });
-                gsap.to(follower, { scale: 3, borderColor: "rgba(255,255,255,0.8)", duration: 0.3 });
-            });
-
-            item.addEventListener('mouseleave', () => {
-                gsap.to(hoverImg, { opacity: 0, scale: 0.8, duration: 0.4, ease: "power2.in" });
-                gsap.to(follower, { scale: 1, borderColor: "rgba(255,255,255,0.3)", duration: 0.3 });
-            });
-
-            item.addEventListener('mousemove', (e) => {
-                gsap.to(hoverImg, {
-                    x: e.clientX,
-                    y: e.clientY,
-                    duration: 0.8,
-                    ease: "power3.out"
-                });
-            });
-        });
-
-        // Parallax for Projects
-        gsap.utils.toArray('section img').forEach(img => {
-            gsap.to(img, {
-                yPercent: 20,
-                ease: "none",
-                scrollTrigger: {
-                    trigger: img.parentElement,
-                    scrub: true
-                }
-            });
-        });
     </script>
 </body>
 </html>
