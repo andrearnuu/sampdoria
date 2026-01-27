@@ -1,0 +1,154 @@
+{%- style -%}
+  .hero-luxury-{{ section.id }} {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background-color: var(--color-primary-bg);
+  }
+
+  .hero-luxury-{{ section.id }} .hero-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+  }
+
+  .hero-luxury-{{ section.id }} .hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(180deg, rgba(6, 18, 36, 0.4) 0%, rgba(6, 18, 36, 0.8) 100%);
+    z-index: 2;
+  }
+
+  .hero-luxury-{{ section.id }} .hero-content {
+    position: relative;
+    z-index: 3;
+    text-align: {{ section.settings.alignment }};
+    max-width: 800px;
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: {% if section.settings.alignment == 'center' %}center{% elsif section.settings.alignment == 'right' %}flex-end{% else %}flex-start{% endif %};
+  }
+
+  .hero-luxury-{{ section.id }} .hero-logo {
+    width: 120px;
+    margin-bottom: 2rem;
+    filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.5));
+  }
+
+  .hero-luxury-{{ section.id }} .hero-headline {
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+    color: var(--color-text-white);
+    text-transform: uppercase;
+    font-family: var(--font-heading);
+  }
+
+  .hero-luxury-{{ section.id }} .hero-cta {
+    display: inline-block;
+    padding: 1rem 2.5rem;
+    background-color: var(--color-accent-gold);
+    color: var(--color-primary-bg);
+    text-decoration: none;
+    font-family: var(--font-body);
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    transition: var(--transition-smooth);
+    border: 1px solid var(--color-accent-gold);
+  }
+
+  .hero-luxury-{{ section.id }} .hero-cta:hover {
+    background-color: transparent;
+    color: var(--color-accent-gold);
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+  }
+{%- endstyle -%}
+
+<section class="hero-luxury-{{ section.id }}">
+  {%- if section.settings.image != blank -%}
+    {{ section.settings.image | image_url: width: 3840 | image_tag: class: 'hero-bg', loading: 'eager' }}
+  {%- else -%}
+    <div class="hero-bg" style="background: var(--color-secondary-bg);"></div>
+  {%- endif -%}
+
+  <div class="hero-overlay"></div>
+
+  <div class="hero-content">
+    {%- if section.settings.logo != blank -%}
+      {{ section.settings.logo | image_url: width: 240 | image_tag: class: 'hero-logo' }}
+    {%- else -%}
+      <!-- Placeholder Monogram Styling -->
+      <div class="hero-logo" style="font-family: var(--font-heading); font-size: 3rem; color: var(--color-accent-gold); border: 2px solid var(--color-accent-gold); border-radius: 50%; width: 100px; height: 100px; display: flex; align-items: center; justify-content: center; margin-bottom: 2rem;">TS</div>
+    {%- endif -%}
+
+    <h1 class="hero-headline">{{ section.settings.headline }}</h1>
+
+    {%- if section.settings.cta_text != blank -%}
+      <a href="{{ section.settings.cta_link }}" class="hero-cta">{{ section.settings.cta_text }}</a>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Hero Luxury",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Background Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Brand Logo (Monogram)"
+    },
+    {
+      "type": "text",
+      "id": "headline",
+      "label": "Headline",
+      "default": "MASTER THE ABYSS"
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "CTA Text",
+      "default": "DISCOVER EXCELLENCE"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA Link"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero Luxury"
+    }
+  ]
+}
+{% endschema %}

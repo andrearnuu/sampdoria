@@ -1,0 +1,39 @@
+:root {
+  /* Palette Deep Ocean */
+  --color-primary-bg: #0a192f;
+  --color-secondary-bg: #061224;
+  --color-accent-gold: #D4AF37;
+  --color-accent-gold-rgb: 212, 175, 55;
+
+  /* Text & Icons */
+  --color-text-white: #FFFFFF;
+  --color-text-gold: #D4AF37;
+
+  /* Surfaces & Overlays */
+  --color-overlay-dark: rgba(6, 18, 36, 0.85);
+  --color-surface-glass: rgba(255, 255, 255, 0.05);
+  --color-border-gold: rgba(212, 175, 55, 0.3);
+
+  /* Typography */
+  --font-heading: 'Playfair Display', serif;
+  --font-body: 'Montserrat', sans-serif;
+
+  /* Spacing & Effects */
+  --shadow-luxury: 0 20px 40px rgba(0, 0, 0, 0.5);
+  --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap');
+
+body {
+  background-color: var(--color-primary-bg);
+  color: var(--color-text-white);
+  font-family: var(--font-body);
+  margin: 0;
+  padding: 0;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  letter-spacing: 0.05em;
+}
